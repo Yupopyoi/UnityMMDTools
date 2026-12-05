@@ -5,6 +5,12 @@ All notable changes to this package will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## [0.5.1-vvs.3] - 2026-12-05
+
+### Fixed
+
+- Swaying parts flickered when the frame rate was higher than the physics step (120 Hz). On a frame without a substep the bones were posed again without physics and the rigid bodies were not written back, so those frames showed the pose without physics and the next ones the physics pose. The bodies are now written back on every frame.
+
 ## [0.5.1-vvs.2] - 2026-12-05
 
 ### Removed

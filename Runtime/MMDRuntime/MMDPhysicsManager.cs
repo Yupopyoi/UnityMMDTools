@@ -594,13 +594,15 @@ namespace UMT
                 else if (elapsedTime <= 0.0f)
                 {
                     SyncBoneDrivenRigidBodies(in transformManagerContext, ref runtimeContext);
+                    ApplyDynamicRigidBodiesToBones(ref transformManagerContext, ref runtimeContext);
                     return;
                 }
 
-                if (StepSimulationWithKineticInterpolation(elapsedTime, in transformManagerContext, ref runtimeContext))
-                {
-                    ApplyDynamicRigidBodiesToBones(ref transformManagerContext, ref runtimeContext);
-                }
+                // Write the bodies back even when no substep ran: the bones were just posed again without
+                // physics, so skipping the write-back shows that pose on frames faster than the fixed step,
+                // and the swaying parts flicker between the two poses.
+                StepSimulationWithKineticInterpolation(elapsedTime, in transformManagerContext, ref runtimeContext);
+                ApplyDynamicRigidBodiesToBones(ref transformManagerContext, ref runtimeContext);
             }
 
             /// <summary>
