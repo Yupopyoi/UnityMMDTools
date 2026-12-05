@@ -5,6 +5,12 @@ All notable changes to this package will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## [0.5.1-vvs.2] - 2026-12-05
+
+### Removed
+
+- The Japanese (Kawazu with LibNMeCab and the IPADIC dictionary) and Chinese (PinyinNet) romanization of names, with its dictionaries (about 51 MB under `Resources`, which Unity puts into every build). Names the rename lists do not cover now keep their own letters, Japanese included, instead of being romanized; characters other than letters, digits, and `_` still become `_`. `UMTResources` loses the dictionary fields, and `Third Party Notices.md` the entries for the removed components.
+
 ## [0.5.1-vvs.1] - 2026-12-05
 
 ### Changed

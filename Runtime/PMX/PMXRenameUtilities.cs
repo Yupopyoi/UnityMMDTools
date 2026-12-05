@@ -1,6 +1,4 @@
-using Kawazu;
 using Newtonsoft.Json;
-using PinyinNet;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -73,59 +71,12 @@ namespace UMT
     }
 
     /// <summary>
-    /// Applies ordered PMX2FBX-style token replacements followed by Japanese (Kawazu) and Chinese (Pinyin) romanization to produce ASCII-safe, unique PMX material, bone, morph, rigid body, and joint names.
+    /// Applies ordered PMX2FBX-style token replacements to produce safe, unique PMX material, bone, morph, rigid body, and joint names.
+    /// Names the lists do not cover keep their own letters, Japanese included (Virtual Vessel Studio fork: the Japanese and
+    /// Chinese romanization and its 51 MB of dictionaries are removed).
     /// </summary>
     public static class PMXRenameUtilities
     {
-        private const int k_HiraganaStart = 0x3040;
-        private const int k_HiraganaEnd = 0x309F;
-        private const int k_KatakanaStart = 0x30A0;
-        private const int k_KatakanaEnd = 0x30FF;
-        private const int k_KatakanaPhoneticExtensionsStart = 0x31F0;
-        private const int k_KatakanaPhoneticExtensionsEnd = 0x31FF;
-        private const int k_KanaSupplementStart = 0x1B000;
-        private const int k_KanaSupplementEnd = 0x1B0FF;
-        private const int k_KanaExtendedAStart = 0x1B100;
-        private const int k_KanaExtendedAEnd = 0x1B12F;
-        private const int k_SmallKanaExtensionStart = 0x1B130;
-        private const int k_SmallKanaExtensionEnd = 0x1B16F;
-        private const int k_HalfwidthKatakanaStart = 0xFF66;
-        private const int k_HalfwidthKatakanaEnd = 0xFF9F;
-
-        private const int k_HangulJamoStart = 0x1100;
-        private const int k_HangulJamoEnd = 0x11FF;
-        private const int k_HangulCompatibilityJamoStart = 0x3130;
-        private const int k_HangulCompatibilityJamoEnd = 0x318F;
-        private const int k_HangulJamoExtendedAStart = 0xA960;
-        private const int k_HangulJamoExtendedAEnd = 0xA97F;
-        private const int k_HangulSyllablesStart = 0xAC00;
-        private const int k_HangulSyllablesEnd = 0xD7AF;
-        private const int k_HangulJamoExtendedBStart = 0xD7B0;
-        private const int k_HangulJamoExtendedBEnd = 0xD7FF;
-
-        private const int k_CJKUnifiedIdeographsExtensionAStart = 0x3400;
-        private const int k_CJKUnifiedIdeographsExtensionAEnd = 0x4DBF;
-        private const int k_CJKUnifiedIdeographsStart = 0x4E00;
-        private const int k_CJKUnifiedIdeographsEnd = 0x9FFF;
-        private const int k_CJKCompatibilityIdeographsStart = 0xF900;
-        private const int k_CJKCompatibilityIdeographsEnd = 0xFAFF;
-        private const int k_CJKUnifiedIdeographsExtensionBStart = 0x20000;
-        private const int k_CJKUnifiedIdeographsExtensionBEnd = 0x2A6DF;
-        private const int k_CJKUnifiedIdeographsExtensionCStart = 0x2A700;
-        private const int k_CJKUnifiedIdeographsExtensionCEnd = 0x2B73F;
-        private const int k_CJKUnifiedIdeographsExtensionDStart = 0x2B740;
-        private const int k_CJKUnifiedIdeographsExtensionDEnd = 0x2B81F;
-        private const int k_CJKUnifiedIdeographsExtensionEStart = 0x2B820;
-        private const int k_CJKUnifiedIdeographsExtensionEEnd = 0x2CEAF;
-        private const int k_CJKUnifiedIdeographsExtensionFStart = 0x2CEB0;
-        private const int k_CJKUnifiedIdeographsExtensionFEnd = 0x2EBEF;
-        private const int k_CJKCompatibilityIdeographsSupplementStart = 0x2F800;
-        private const int k_CJKCompatibilityIdeographsSupplementEnd = 0x2FA1F;
-
-        private static KawazuConverter m_KawazuConverter;
-        private static UMTResources m_KawazuConverterResources;
-        private static string m_KawazuDictionaryPath;
-        private static UMTResources m_PinyinDictionaryResources;
 
         /// <summary>
         /// Loads the default rename lists from the rename-list JSON stored in the given resources.
@@ -177,11 +128,11 @@ namespace UMT
 
         /// <summary>
         /// Renames the material, bone, morph, rigid body, and joint names of a model in place, applying
-        /// ordered token replacements, romanization, ASCII normalization, and bone-name uniqueness.
+        /// ordered token replacements, safe-name normalization, and bone-name uniqueness.
         /// </summary>
         /// <param name="model">Model whose names are renamed in place.</param>
         /// <param name="renameLists">Ordered token replacement lists to apply.</param>
-        /// <param name="umtResources">Resources providing romanization dictionaries.</param>
+        /// <param name="umtResources">Not used since the romanization was removed; kept so callers stay as they are.</param>
         /// <returns>The rename result with change counts and a string map.</returns>
         /// <exception cref="ArgumentNullException">Thrown when <paramref name="model"/> or <paramref name="renameLists"/> is null.</exception>
         public static PMXRenameResult Rename(PMXModel model, PMXRenameLists renameLists, UMTResources umtResources)
@@ -248,7 +199,7 @@ namespace UMT
 
         /// <summary>
         /// Asynchronously renames the material, bone, morph, rigid body, and joint names of a model in place, applying
-        /// ordered token replacements, romanization, ASCII normalization, and bone-name uniqueness.
+        /// ordered token replacements, safe-name normalization, and bone-name uniqueness.
         /// </summary>
         /// <remarks>
         /// Runs entirely on the calling (main) thread and yields cooperatively through <paramref name="frameBudget"/> rather than offloading to a worker thread, so it stays responsive  and functional  on single-threaded platforms such as WebGL.
@@ -256,7 +207,7 @@ namespace UMT
         /// <param name="frameBudget">Frame budget used to yield back to the main thread between stages; may be null to run without yielding.</param>
         /// <param name="model">Model whose names are renamed in place.</param>
         /// <param name="renameLists">Ordered token replacement lists to apply.</param>
-        /// <param name="umtResources">Resources providing romanization dictionaries.</param>
+        /// <param name="umtResources">Not used since the romanization was removed; kept so callers stay as they are.</param>
         /// <returns>The rename result with change counts and a string map.</returns>
         /// <exception cref="ArgumentNullException">Thrown when <paramref name="model"/> or <paramref name="renameLists"/> is null.</exception>
         public static async Task<PMXRenameResult> RenameAsync(UMTFrameBudget frameBudget, PMXModel model, PMXRenameLists renameLists, UMTResources umtResources)
@@ -351,8 +302,6 @@ namespace UMT
             }
 
             string[] result = new string[names.Count];
-            List<string> pendingTransliterations = new List<string>();
-            HashSet<string> pendingSet = new HashSet<string>();
             for (int i = 0; i < names.Count; ++i)
             {
                 string name = names[i];
@@ -362,18 +311,9 @@ namespace UMT
                     continue;
                 }
 
-                string renamed = ApplyOrderedReplacements(name, renameList);
-                result[i] = renamed;
-                if (pendingSet.Add(renamed))
-                {
-                    if (!IsASCII(renamed))
-                    {
-                        pendingTransliterations.Add(renamed);
-                    }
-                }
+                result[i] = ApplyOrderedReplacements(name, renameList);
             }
 
-            Dictionary<string, string> transliterations = TransliterateRemainingNonASCIIBatch(pendingTransliterations, umtResources);
             HashSet<string> uniqueNames = enforceUniqueNames ? new HashSet<string>(StringComparer.Ordinal) : null;
 
             for (int i = 0; i < names.Count; ++i)
@@ -384,12 +324,7 @@ namespace UMT
                     continue;
                 }
 
-                if (transliterations.TryGetValue(renamed, out string transliterated))
-                {
-                    renamed = transliterated;
-                }
-
-                renamed = ToASCII(renamed);
+                renamed = ToSafeName(renamed);
                 if (enforceUniqueNames)
                 {
                     while (uniqueNames.Contains(renamed))
@@ -592,86 +527,6 @@ namespace UMT
             });
         }
 
-        private static Dictionary<string, string> TransliterateRemainingNonASCIIBatch(IReadOnlyList<string> values, UMTResources umtResources)
-        {
-            Dictionary<string, string> result = new Dictionary<string, string>();
-            List<string> japaneseCandidates = new List<string>();
-            HashSet<string> japaneseCandidateSet = new HashSet<string>();
-            for (int i = 0; i < values.Count; ++i)
-            {
-                string value = values[i];
-                if (string.IsNullOrEmpty(value) || IsASCII(value))
-                {
-                    result[value] = value;
-                    continue;
-                }
-
-                if (HasPotentialJapaneseCharacters(value) && japaneseCandidateSet.Add(value))
-                {
-                    japaneseCandidates.Add(value);
-                }
-            }
-            Dictionary<string, string> romajiCandidates = ConvertJapaneseToRomajiBatchWithKawazu(japaneseCandidates, umtResources);
-            for (int i = 0; i < values.Count; ++i)
-            {
-                string originalValue = values[i];
-                if (result.ContainsKey(originalValue))
-                {
-                    continue;
-                }
-
-                string value = romajiCandidates.TryGetValue(originalValue, out string converted) ? converted : originalValue;
-                if (HasCJKCharacters(value))
-                {
-                    value = ConvertCJKToPinyin(value, umtResources);
-                }
-
-                result[originalValue] = value;
-            }
-
-            return result;
-        }
-
-        private static Dictionary<string, string> ConvertJapaneseToRomajiBatchWithKawazu(IReadOnlyList<string> values, UMTResources umtResources)
-        {
-            Dictionary<string, string> result = new Dictionary<string, string>();
-            if (values == null || values.Count == 0)
-            {
-                return result;
-            }
-
-            KawazuConverter converter = GetKawazuConverter(umtResources);
-            string separator = "\u001FPRS\u001E";
-
-            string joined = string.Join(separator, values);
-            string romaji = RemoveDiacritics(converter.ConvertSync(joined, To.Romaji, Mode.Normal, RomajiSystem.Hepburn, null, null));
-            string[] convertedValues = (romaji ?? string.Empty).Split(new[] { separator }, StringSplitOptions.None);
-
-            for (int i = 0; i < values.Count; ++i)
-            {
-                result[values[i]] = string.IsNullOrWhiteSpace(convertedValues[i]) ? values[i] : convertedValues[i];
-            }
-
-            return result;
-        }
-
-        private static string ConvertCJKToPinyin(string value, UMTResources umtResources)
-        {
-            if (umtResources == null)
-            {
-                throw new InvalidOperationException($"{nameof(UMTResources)} is required for Chinese pinyin conversion.");
-            }
-
-            if (m_PinyinDictionaryResources != umtResources)
-            {
-                PinyinConvert.LoadDictionary(umtResources.GetPinyinDictionaryText());
-                m_PinyinDictionaryResources = umtResources;
-            }
-
-            string pinyin = PinyinConvert.GetPinyin(value);
-            return string.IsNullOrWhiteSpace(pinyin) ? value : RemoveDiacritics(pinyin).Replace("|", string.Empty);
-        }
-
         /// <summary>
         /// Removes combining diacritic marks from a string, returning a recomposed result.
         /// </summary>
@@ -696,39 +551,6 @@ namespace UMT
             return stringBuilder.ToString().Normalize(NormalizationForm.FormC);
         }
 
-        private static bool HasPotentialJapaneseCharacters(string value)
-        {
-            return HasJapaneseSpecificCharacters(value) || HasCJKCharacters(value);
-        }
-
-        private static bool HasJapaneseSpecificCharacters(string value)
-        {
-            return ContainsCodePointInRanges(value, IsJapaneseSpecificCodePoint);
-        }
-
-        private static bool HasKoreanCharacters(string value)
-        {
-            return ContainsCodePointInRanges(value, IsKoreanCodePoint);
-        }
-
-        private static bool HasCJKCharacters(string value)
-        {
-            return ContainsCodePointInRanges(value, IsCJKCodePoint);
-        }
-
-        private static bool ContainsCodePointInRanges(string value, Func<int, bool> predicate)
-        {
-            foreach (int codePoint in EnumerateCodePoints(value))
-            {
-                if (predicate(codePoint))
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
         private static IEnumerable<int> EnumerateCodePoints(string value)
         {
             if (string.IsNullOrEmpty(value))
@@ -750,95 +572,9 @@ namespace UMT
             }
         }
 
-        private static bool IsJapaneseSpecificCodePoint(int codePoint)
-        {
-            return IsCodePointInRange(codePoint, k_HiraganaStart, k_HiraganaEnd) || IsCodePointInRange(codePoint, k_KatakanaStart, k_KatakanaEnd) || IsCodePointInRange(codePoint, k_KatakanaPhoneticExtensionsStart, k_KatakanaPhoneticExtensionsEnd) || IsCodePointInRange(codePoint, k_KanaSupplementStart, k_KanaSupplementEnd) || IsCodePointInRange(codePoint, k_KanaExtendedAStart, k_KanaExtendedAEnd) || IsCodePointInRange(codePoint, k_SmallKanaExtensionStart, k_SmallKanaExtensionEnd) || IsCodePointInRange(codePoint, k_HalfwidthKatakanaStart, k_HalfwidthKatakanaEnd);
-        }
-
-        private static bool IsKoreanCodePoint(int codePoint)
-        {
-            return IsCodePointInRange(codePoint, k_HangulJamoStart, k_HangulJamoEnd) || IsCodePointInRange(codePoint, k_HangulCompatibilityJamoStart, k_HangulCompatibilityJamoEnd) || IsCodePointInRange(codePoint, k_HangulJamoExtendedAStart, k_HangulJamoExtendedAEnd) || IsCodePointInRange(codePoint, k_HangulSyllablesStart, k_HangulSyllablesEnd) || IsCodePointInRange(codePoint, k_HangulJamoExtendedBStart, k_HangulJamoExtendedBEnd);
-        }
-
-        private static bool IsCJKCodePoint(int codePoint)
-        {
-            return IsCodePointInRange(codePoint, k_CJKUnifiedIdeographsExtensionAStart, k_CJKUnifiedIdeographsExtensionAEnd) || IsCodePointInRange(codePoint, k_CJKUnifiedIdeographsStart, k_CJKUnifiedIdeographsEnd) || IsCodePointInRange(codePoint, k_CJKCompatibilityIdeographsStart, k_CJKCompatibilityIdeographsEnd) || IsCodePointInRange(codePoint, k_CJKUnifiedIdeographsExtensionBStart, k_CJKUnifiedIdeographsExtensionBEnd) || IsCodePointInRange(codePoint, k_CJKUnifiedIdeographsExtensionCStart, k_CJKUnifiedIdeographsExtensionCEnd) || IsCodePointInRange(codePoint, k_CJKUnifiedIdeographsExtensionDStart, k_CJKUnifiedIdeographsExtensionDEnd) || IsCodePointInRange(codePoint, k_CJKUnifiedIdeographsExtensionEStart, k_CJKUnifiedIdeographsExtensionEEnd) || IsCodePointInRange(codePoint, k_CJKUnifiedIdeographsExtensionFStart, k_CJKUnifiedIdeographsExtensionFEnd) || IsCodePointInRange(codePoint, k_CJKCompatibilityIdeographsSupplementStart, k_CJKCompatibilityIdeographsSupplementEnd);
-        }
-
-        private static bool IsCodePointInRange(int codePoint, int start, int end)
-        {
-            return codePoint >= start && codePoint <= end;
-        }
-
-        private static KawazuConverter GetKawazuConverter(UMTResources umtResources)
-        {
-            if (umtResources == null)
-            {
-                throw new InvalidOperationException($"{nameof(UMTResources)} is required for Japanese romanization.");
-            }
-
-            if (m_KawazuConverter != null && m_KawazuConverterResources == umtResources)
-            {
-                return m_KawazuConverter;
-            }
-
-            KawazuDictionaryData dictionaryData = umtResources.GetKawazuDictionaryData();
-
-            DisposeKawazuConverter();
-
-            string dictionaryPath = CreateDictionaryPath(dictionaryData.charBin, dictionaryData.matrixBin, dictionaryData.systemDictionary, dictionaryData.unknownDictionary);
-            m_KawazuConverter = new KawazuConverter(dictionaryPath);
-            m_KawazuDictionaryPath = dictionaryPath;
-            m_KawazuConverterResources = umtResources;
-            return m_KawazuConverter;
-        }
-
-        private static string CreateDictionaryPath(byte[] charBin, byte[] matrixBin, byte[] systemDictionary, byte[] unknownDictionary)
-        {
-            if (charBin == null)
-            {
-                throw new ArgumentNullException(nameof(charBin));
-            }
-
-            if (matrixBin == null)
-            {
-                throw new ArgumentNullException(nameof(matrixBin));
-            }
-
-            if (systemDictionary == null)
-            {
-                throw new ArgumentNullException(nameof(systemDictionary));
-            }
-
-            if (unknownDictionary == null)
-            {
-                throw new ArgumentNullException(nameof(unknownDictionary));
-            }
-
-            string path = Path.Combine(Application.temporaryCachePath, "UMT", "Kawazu", Guid.NewGuid().ToString("N"));
-            Directory.CreateDirectory(path);
-            File.WriteAllBytes(Path.Combine(path, "char.bin"), charBin);
-            File.WriteAllBytes(Path.Combine(path, "matrix.bin"), matrixBin);
-            File.WriteAllBytes(Path.Combine(path, "sys.dic"), systemDictionary);
-            File.WriteAllBytes(Path.Combine(path, "unk.dic"), unknownDictionary);
-            return path;
-        }
-
-        private static void DisposeKawazuConverter()
-        {
-            m_KawazuConverter?.Dispose();
-            m_KawazuConverter = null;
-            m_KawazuConverterResources = null;
-
-            if (!string.IsNullOrEmpty(m_KawazuDictionaryPath) && Directory.Exists(m_KawazuDictionaryPath))
-            {
-                Directory.Delete(m_KawazuDictionaryPath, true);
-            }
-
-            m_KawazuDictionaryPath = null;
-        }
-
-        private static string ToASCII(string value)
+        // Virtual Vessel Studio fork: letters and digits of any script stay, so names keep the author's Japanese;
+        // other characters still become '_' as before, keeping '/' and '.' out of bone paths.
+        private static string ToSafeName(string value)
         {
             if (string.IsNullOrEmpty(value))
             {
@@ -849,11 +585,14 @@ namespace UMT
             for (int i = 0; i < value.Length; ++i)
             {
                 char c = value[i];
-                bool isLetter = c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z';
-                bool isDigit = c >= '0' && c <= '9';
-                if (isLetter || isDigit || c == '_')
+                if (char.IsLetterOrDigit(c) || c == '_')
                 {
                     builder.Append(c);
+                }
+                else if (char.IsHighSurrogate(c) && i + 1 < value.Length && char.IsLetterOrDigit(value, i))
+                {
+                    builder.Append(c).Append(value[i + 1]);
+                    ++i;
                 }
                 else
                 {
@@ -873,19 +612,6 @@ namespace UMT
             }
 
             return builder.ToString();
-        }
-
-        private static bool IsASCII(string value)
-        {
-            foreach (char c in value)
-            {
-                if (c > 0x7F)
-                {
-                    return false;
-                }
-            }
-
-            return true;
         }
 
     }

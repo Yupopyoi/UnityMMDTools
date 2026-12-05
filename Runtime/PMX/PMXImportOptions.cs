@@ -19,7 +19,7 @@ namespace UMT
         public Transform parent;
         /// <summary>When true, applies PMX renames before building objects and metadata.</summary>
         public bool applyRenames = true;
-        /// <summary>UMT resources providing rename lists, romanization dictionaries, and avatar mappings.</summary>
+        /// <summary>UMT resources providing rename lists and avatar mappings.</summary>
         public UMTResources umtResources;
         /// <summary>Explicit rename lists; when null, lists are loaded from <see cref="umtResources"/>.</summary>
         public PMXRenameLists renameLists;

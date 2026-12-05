@@ -16,7 +16,7 @@ Available on the [Unity Asset Store](https://assetstore.unity.com/packages/packa
 - Converts Character VMD motion to `AnimationClip` : runtime-solved (sparse curves plus IK toggles) or baked to FK with optional physics baking.
 - Converts Camera VMD motion to `AnimationClip`.
 - Builds a humanoid `Avatar` (optional).
-- Romanizes CJK material, bone, and morph names to ASCII.
+- Makes material, bone, and morph names safe and unique, keeping their own letters (this fork no longer romanizes them).
 - Builds lilToon materials (optional).
 
 ## Supported MMD features
