@@ -5,6 +5,12 @@ All notable changes to this package will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## [0.5.1-vvs.1] - 2026-12-05
+
+### Changed
+
+- A fork for Virtual Vessel Studio. `ThirdParty/ImageLoaders/TGALoader.cs` is replaced with a TGA reader written from the TGA 2.0 specification, because the bundled loader had no license. It keeps the class and method names, so callers are unchanged. It also reads run-length encoded, color-mapped, and 15/16-bit images and all four origins, gives 24-bit pixels full alpha instead of 1, and returns null instead of throwing for files it cannot read. The TGALoader entry is removed from `Third Party Notices.md`.
+
 ## [0.5.1] - 2026-09-02
 
 ### Fixed

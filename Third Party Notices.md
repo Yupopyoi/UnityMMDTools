@@ -180,15 +180,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
 IN THE SOFTWARE.
-
-## TGALoader
-Component Name: TGALoader
-
-License Type: Attribution only (no formal license text provided by the author)
-
-[TGALoader Source](https://gist.github.com/mikezila/10557162)
-
-The bundled `TGALoader.cs` carries only the following author attribution, reproduced verbatim:
-
-// This was made by aaro4130 on the Unity forums.  Thanks boss!
-// It's been optimized and slimmed down for the purpose of loading Quake 3 TGA textures from memory streams.
